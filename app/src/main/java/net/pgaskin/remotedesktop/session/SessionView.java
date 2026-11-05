@@ -45,6 +45,7 @@ import net.pgaskin.remotedesktop.control.input.RegionSink;
 import net.pgaskin.remotedesktop.control.input.TapRegions;
 import net.pgaskin.remotedesktop.control.input.Toolbar;
 import net.pgaskin.remotedesktop.control.input.TouchRouter;
+import net.pgaskin.remotedesktop.control.input.ZoomKeys;
 import net.pgaskin.remotedesktop.control.input.ZoomSink;
 import net.pgaskin.remotedesktop.control.ui.Chrome;
 import net.pgaskin.remotedesktop.control.ui.TextInput;
@@ -170,6 +171,7 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
     private final Toolbar toolbar;
     private final PhysicalMouse mouse;
     private final PhysicalKeyboard keys;
+    private final ZoomKeys zoomKeys = new ZoomKeys(this::zoomStep);
     private final Chrome chrome;
     private final Backend backend;
     private final SessionClipboard clipboard;
@@ -625,6 +627,7 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
         // the session leaves the screen never gets its release either.
         mouse.cancel();
         keys.releaseAll();
+        zoomKeys.reset();
     }
 
     @Override
@@ -695,12 +698,18 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
     /** An uncaptured mouse: hovering, and its wheel. */
     @Override
     public boolean onGenericMotionEvent(MotionEvent ev) {
+        if (PhysicalMouse.isMouse(ev) && zoomKeys.onMotionEvent(ev)) {
+            return true;
+        }
         return mouse.onGenericMotionEvent(ev) || super.onGenericMotionEvent(ev);
     }
 
     /** A captured mouse, where the coordinates are already deltas. */
     @Override
     public boolean onCapturedPointerEvent(MotionEvent ev) {
+        if (zoomKeys.onMotionEvent(ev)) {
+            return true;
+        }
         return mouse.onCapturedPointerEvent(ev) || super.onCapturedPointerEvent(ev);
     }
 
@@ -734,6 +743,7 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
             // Held at the far end, as in suspendInput().
             mouse.cancel();
             keys.releaseAll();
+            zoomKeys.reset();
         }
     }
 
@@ -761,7 +771,9 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent ev) {
-        if (keys.onKeyEvent(ev, this::externalKeyTyped)) {
+        // The zoom shortcuts first, so the keys they take never reach the far
+        // end (ZoomKeys).
+        if (zoomKeys.onKeyEvent(ev) || keys.onKeyEvent(ev, this::externalKeyTyped)) {
             return true;
         }
         return super.dispatchKeyEvent(ev);
@@ -821,6 +833,38 @@ public final class SessionView extends View implements ZoomSink, CursorControlle
     @Override
     public void scaleCentre(float screenX, float screenY) {
         viewport.setFocus(viewport.toDesktopX(screenX), viewport.toDesktopY(screenY));
+    }
+
+    /**
+     * A zoom shortcut from a physical keyboard or mouse, which is a zoom
+     * button: one rung of the ladder about the cursor, as the playground's
+     * buttons do, then the same re-centring as a pinch. Where the far end owns
+     * the cursor its position is unknown, so the zoom is about the centre of
+     * the window instead.
+     */
+    private void zoomStep(ZoomKeys.Step step) {
+        if (cursor.isRelative()) {
+            viewport.setFocus(viewport.toDesktopX(viewport.centreScreenX()),
+                    viewport.toDesktopY(viewport.centreScreenY()));
+        } else {
+            viewport.setFocus(cursor.x(), cursor.y());
+        }
+        switch (step) {
+            case IN -> viewport.zoomIn();
+            case OUT -> viewport.zoomOut();
+            case FIT -> {
+                if (viewport.getScale() > viewport.minScale() + 1e-4f) {
+                    viewport.zoomToFit();
+                } else {
+                    viewport.zoomToFill();
+                }
+            }
+        }
+        baseScale = viewport.getScale();
+        if (cfg.recentreCursorOnZoom) {
+            cursor.centreCursor(true);
+        }
+        invalidate();
     }
 
     @Override

@@ -1283,6 +1283,38 @@ It has **no dismiss**: something would have to bring it back, and that something
 is a tap region — the thing it exists to be an alternative to. It is on or off,
 and that is the host's preference.
 
+### 3.23 Zoom from a keyboard and a mouse
+
+`ZoomKeys`. A pinch is the only zoom the touch surface has, and a phone driven
+by a mouse and a keyboard alone (a docked phone, a pair of glasses) has no
+second finger, so a desktop larger than the window could only be seen a window
+at a time. These are §1.8's zoom buttons with keys on them:
+
+- **Ctrl+Alt+=** (or `+`, or keypad `+`) and **Ctrl+Alt+-** (or keypad `-`)
+  step one rung up or down the ladder; **Ctrl+Alt+0** (or keypad `0`) fits the
+  whole desktop, or fills the window if it already fits, which is the
+  playground's fit toggle.
+- **Ctrl+Alt+wheel** steps a rung per notch, away to zoom in, accumulated as
+  `PhysicalMouse` does so a high-resolution wheel is not faster.
+- `KEYCODE_ZOOM_IN` and `KEYCODE_ZOOM_OUT` need no modifiers.
+
+**Ctrl+Alt**, not Ctrl alone: Ctrl+=, Ctrl+- and Ctrl+wheel are the far end's
+own zoom in every browser and editor, and taking them would remove that, not
+add to it. Super is left out because the system keeps it for its shortcuts.
+
+What is taken never reaches the far end, and it is taken **whole**: a key taken
+on its press is taken on its repeats and its release, whatever the modifiers
+are by then, and a key that went down to the far end stays the far end's. The
+repeats do not step, since the ladder is a handful of rungs and a held key
+would reach the end of it before it could be let go. Ctrl and Alt themselves do
+go out, since nobody knows what they are for until the next key: the far end
+sees them pressed and released with nothing between, which does nothing.
+
+The wheel looks for the chord in the event's meta state **and** in the last
+key event's, so it does not depend on every mouse path (captured and not)
+carrying the keyboard's modifiers; both are forgotten on focus loss, as the
+held keys are.
+
 ---
 
 ## What is deliberately not implemented
@@ -1321,6 +1353,7 @@ and that is the host's preference.
 | `input/MouseOverlay` | the button / wheel overlay: geometry, hit testing, the wheel's repeat |
 | `input/PhysicalMouse` | a real mouse: capture, relative motion, the button mask, the wheel (§3.13) |
 | `input/PhysicalKeyboard` | a real keyboard: keycode + modifiers → keysym, held keys, repeat, the keys we keep (§3.14) |
+| `input/ZoomKeys` | the zoom buttons on a real keyboard and mouse: Ctrl+Alt+=/-/0, Ctrl+Alt+wheel, the zoom keys (§3.23) |
 | `input/ExtensionKeyboard` | the key row and info bar: the key list, geometry, sticky modifiers, key repeat |
 | `input/Keysym` | X11 keysyms, and the Unicode and Android-keycode mappings onto them |
 | `input/MouseSink`, `input/ZoomSink`, `input/RegionSink`, `input/KeySink` | what the input layer emits. `KeySink` carries a key **id** as well as a keysym, because a release names a key: see its javadoc |
