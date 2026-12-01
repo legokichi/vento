@@ -16,8 +16,8 @@ import java.util.List;
 public class ZoomKeysTest {
 
     // Android keycodes.
-    private static final int ZERO = 7, A = 29, MINUS = 69, EQUALS = 70, PLUS = 81;
-    private static final int NUMPAD_0 = 144, NUMPAD_SUB = 156, NUMPAD_ADD = 157;
+    private static final int ZERO = 7, EIGHT = 15, NINE = 16, A = 29, MINUS = 69, EQUALS = 70, PLUS = 81;
+    private static final int NUMPAD_0 = 144, NUMPAD_8 = 152, NUMPAD_9 = 153, NUMPAD_SUB = 156, NUMPAD_ADD = 157;
     private static final int ZOOM_IN = 168, ZOOM_OUT = 169;
 
     // MetaState bits.
@@ -38,16 +38,25 @@ public class ZoomKeysTest {
         assertTrue(zk.keyUp(PLUS, CHORD | M_SHIFT));
         assertTrue(zk.keyDown(NUMPAD_ADD, CHORD, 0));
         assertTrue(zk.keyUp(NUMPAD_ADD, CHORD));
+        assertTrue(zk.keyDown(NINE, CHORD, 0));
+        assertTrue(zk.keyUp(NINE, CHORD));
+        assertTrue(zk.keyDown(NUMPAD_9, CHORD, 0));
+        assertTrue(zk.keyUp(NUMPAD_9, CHORD));
         assertTrue(zk.keyDown(MINUS, CHORD, 0));
         assertTrue(zk.keyUp(MINUS, CHORD));
         assertTrue(zk.keyDown(NUMPAD_SUB, CHORD, 0));
         assertTrue(zk.keyUp(NUMPAD_SUB, CHORD));
+        assertTrue(zk.keyDown(EIGHT, CHORD, 0));
+        assertTrue(zk.keyUp(EIGHT, CHORD));
+        assertTrue(zk.keyDown(NUMPAD_8, CHORD, 0));
+        assertTrue(zk.keyUp(NUMPAD_8, CHORD));
         assertTrue(zk.keyDown(ZERO, CHORD, 0));
         assertTrue(zk.keyUp(ZERO, CHORD));
         assertTrue(zk.keyDown(NUMPAD_0, CHORD, 0));
         assertTrue(zk.keyUp(NUMPAD_0, CHORD));
         assertEquals(List.of(ZoomKeys.Step.IN, ZoomKeys.Step.IN, ZoomKeys.Step.IN,
-                ZoomKeys.Step.OUT, ZoomKeys.Step.OUT,
+                ZoomKeys.Step.IN, ZoomKeys.Step.IN,
+                ZoomKeys.Step.OUT, ZoomKeys.Step.OUT, ZoomKeys.Step.OUT, ZoomKeys.Step.OUT,
                 ZoomKeys.Step.FIT, ZoomKeys.Step.FIT), steps);
     }
 
@@ -59,6 +68,10 @@ public class ZoomKeysTest {
             assertFalse(zk.keyUp(EQUALS, meta));
             assertFalse(zk.keyDown(ZERO, meta, 0));
             assertFalse(zk.keyUp(ZERO, meta));
+            assertFalse(zk.keyDown(EIGHT, meta, 0));
+            assertFalse(zk.keyUp(EIGHT, meta));
+            assertFalse(zk.keyDown(NINE, meta, 0));
+            assertFalse(zk.keyUp(NINE, meta));
         }
         assertFalse(zk.keyDown(A, CHORD, 0));
         assertFalse(zk.keyUp(A, CHORD));

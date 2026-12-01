@@ -1290,10 +1290,12 @@ by a mouse and a keyboard alone (a docked phone, a pair of glasses) has no
 second finger, so a desktop larger than the window could only be seen a window
 at a time. These are §1.8's zoom buttons with keys on them:
 
-- **Ctrl+Alt+=** (or `+`, or keypad `+`) and **Ctrl+Alt+-** (or keypad `-`)
-  step one rung up or down the ladder; **Ctrl+Alt+0** (or keypad `0`) fits the
+- **Ctrl+Alt+=** (or `+`, or keypad `+`) and **Ctrl+Alt+9** (or keypad `9`)
+  step one rung up; **Ctrl+Alt+-** (or keypad `-`) and **Ctrl+Alt+8** (or
+  keypad `8`) step one rung down. **Ctrl+Alt+0** (or keypad `0`) fits the
   whole desktop, or fills the window if it already fits, which is the
-  playground's fit toggle.
+  playground's fit toggle. 9 and 8 are the same steps as `=` and `-`, for a
+  keyboard where those two need Shift.
 - **Ctrl+Alt+wheel** steps a rung per notch, away to zoom in, accumulated as
   `PhysicalMouse` does so a high-resolution wheel is not faster.
 - `KEYCODE_ZOOM_IN` and `KEYCODE_ZOOM_OUT` need no modifiers.
@@ -1353,7 +1355,7 @@ held keys are.
 | `input/MouseOverlay` | the button / wheel overlay: geometry, hit testing, the wheel's repeat |
 | `input/PhysicalMouse` | a real mouse: capture, relative motion, the button mask, the wheel (§3.13) |
 | `input/PhysicalKeyboard` | a real keyboard: keycode + modifiers → keysym, held keys, repeat, the keys we keep (§3.14) |
-| `input/ZoomKeys` | the zoom buttons on a real keyboard and mouse: Ctrl+Alt+=/-/0, Ctrl+Alt+wheel, the zoom keys (§3.23) |
+| `input/ZoomKeys` | the zoom buttons on a real keyboard and mouse: Ctrl+Alt+=/9/-/8/0, Ctrl+Alt+wheel, the zoom keys (§3.23) |
 | `input/ExtensionKeyboard` | the key row and info bar: the key list, geometry, sticky modifiers, key repeat |
 | `input/Keysym` | X11 keysyms, and the Unicode and Android-keycode mappings onto them |
 | `input/MouseSink`, `input/ZoomSink`, `input/RegionSink`, `input/KeySink` | what the input layer emits. `KeySink` carries a key **id** as well as a keysym, because a release names a key: see its javadoc |

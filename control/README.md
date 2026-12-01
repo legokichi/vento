@@ -27,7 +27,7 @@ Feel free to take this and use it in other apps, as I'd love to see nicer contro
 - Physical keyboard/mouse support.
   - Proper modifier handling.
   - Best-effort layout handling.
-  - Zoom shortcuts (Ctrl+Alt+=/-/0, Ctrl+Alt+wheel).
+  - Zoom shortcuts (Ctrl+Alt+=/9 in, Ctrl+Alt+-/8 out, Ctrl+Alt+0, Ctrl+Alt+wheel).
 - Android IME fixes:
   - Composition workarounds.
   - Send newline as enter key.

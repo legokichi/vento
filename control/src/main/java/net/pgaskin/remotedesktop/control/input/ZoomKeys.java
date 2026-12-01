@@ -12,10 +12,14 @@ import java.util.BitSet;
  * The zoom buttons for a physical keyboard and mouse, which have no pinch.
  *
  * <ul>
- * <li><b>Ctrl+Alt+=</b> (or {@code +}, or keypad {@code +}) zooms in,
- *     <b>Ctrl+Alt+-</b> (or keypad {@code -}) zooms out, and
+ * <li><b>Ctrl+Alt+=</b> (or {@code +}, or keypad {@code +}) and
+ *     <b>Ctrl+Alt+9</b> (or keypad {@code 9}) zoom in,
+ *     <b>Ctrl+Alt+-</b> (or keypad {@code -}) and
+ *     <b>Ctrl+Alt+8</b> (or keypad {@code 8}) zoom out, and
  *     <b>Ctrl+Alt+0</b> (or keypad {@code 0}) fits the whole desktop in the
- *     window, or fills the window if it already fits.</li>
+ *     window, or fills the window if it already fits. 9 and 8 are the same
+ *     steps as {@code =} and {@code -}, for a keyboard where those two need
+ *     Shift.</li>
  * <li><b>Ctrl+Alt+wheel</b> zooms in (away) and out (towards), a step per
  *     notch.</li>
  * <li>The dedicated {@code ZOOM_IN} and {@code ZOOM_OUT} keys need no
@@ -48,10 +52,14 @@ public final class ZoomKeys {
 
     // Android keycodes, as literals so this class stays testable.
     private static final int KEYCODE_0 = 7;
+    private static final int KEYCODE_8 = 15;
+    private static final int KEYCODE_9 = 16;
     private static final int KEYCODE_MINUS = 69;
     private static final int KEYCODE_EQUALS = 70;
     private static final int KEYCODE_PLUS = 81;
     private static final int KEYCODE_NUMPAD_0 = 144;
+    private static final int KEYCODE_NUMPAD_8 = 152;
+    private static final int KEYCODE_NUMPAD_9 = 153;
     private static final int KEYCODE_NUMPAD_SUBTRACT = 156;
     private static final int KEYCODE_NUMPAD_ADD = 157;
     private static final int KEYCODE_ZOOM_IN = 168;
@@ -82,9 +90,9 @@ public final class ZoomKeys {
         return switch (keyCode) {
             case KEYCODE_ZOOM_IN -> Step.IN;
             case KEYCODE_ZOOM_OUT -> Step.OUT;
-            case KEYCODE_EQUALS, KEYCODE_PLUS, KEYCODE_NUMPAD_ADD ->
+            case KEYCODE_EQUALS, KEYCODE_PLUS, KEYCODE_NUMPAD_ADD, KEYCODE_9, KEYCODE_NUMPAD_9 ->
                     chord(metaState) ? Step.IN : null;
-            case KEYCODE_MINUS, KEYCODE_NUMPAD_SUBTRACT ->
+            case KEYCODE_MINUS, KEYCODE_NUMPAD_SUBTRACT, KEYCODE_8, KEYCODE_NUMPAD_8 ->
                     chord(metaState) ? Step.OUT : null;
             case KEYCODE_0, KEYCODE_NUMPAD_0 ->
                     chord(metaState) ? Step.FIT : null;
